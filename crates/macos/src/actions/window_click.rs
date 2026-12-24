@@ -17,6 +17,7 @@ use super::DeliveryTracker;
 use super::ax_perform::{advertises_action, perform_observed_action};
 use super::point_press::stands_in_for_click;
 use super::window_click_delivery::{deliver, recheck_target};
+use super::window_click_hit::settled_hit;
 use super::window_click_policy::{ClickForeground, deliver_pid_click, refuse_press};
 use crate::input::mouse::window_click_pid::WindowClickRoute;
 use crate::system::window::cg_window::WindowRecord;
@@ -24,8 +25,7 @@ use crate::system::window::cg_window_stack::capture_stack_once;
 use crate::system::window::stack_window::StackWindow;
 use crate::system::window::window_address::{WindowUse, elements_for_known_number};
 use crate::system::window::window_resolve::{exact_record, parse_window_number, window_not_found};
-use crate::tree::hit_test::hit_at_position;
-use crate::tree::{AXElement, element_for_pid, properties::ax_ipc, same_element, surface_read};
+use crate::tree::{AXElement, properties::ax_ipc, same_element, surface_read};
 
 const PRESS: &str = "AXPress";
 
@@ -86,7 +86,7 @@ fn click_resolved(
                     };
                     recheck_target(
                         &probe.hit,
-                        || hit_at_position(&element_for_pid(pid), &screen, deadline),
+                        || settled_hit(pid, &screen, deadline),
                         || refuse_probe(probe, policy, deadline),
                     )
                 };
@@ -238,7 +238,7 @@ fn probe_at(
     let Some(window) = listed.and_then(|windows| windows.into_iter().next()) else {
         return Ok(None);
     };
-    let Some(hit) = hit_at_position(&element_for_pid(pid), screen, deadline) else {
+    let Some(hit) = settled_hit(pid, screen, deadline) else {
         return Ok(None);
     };
     if !belongs_to(&hit, pid, &window, deadline)? {

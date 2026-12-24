@@ -36,6 +36,8 @@ pub(crate) mod window_click;
 #[cfg(target_os = "macos")]
 mod window_click_delivery;
 #[cfg(target_os = "macos")]
+mod window_click_hit;
+#[cfg(target_os = "macos")]
 mod window_click_policy;
 
 pub(crate) use delivery_tracker::DeliveryTracker;
