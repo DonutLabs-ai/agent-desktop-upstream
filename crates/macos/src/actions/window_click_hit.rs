@@ -14,7 +14,7 @@ use crate::tree::{AXElement, element_for_pid, same_element};
 
 /// Long enough for the exact answer to replace the first one.
 const SETTLE_GAP: Duration = Duration::from_millis(30);
-const MAX_READS: usize = 4;
+const MAX_READS: usize = 1;
 
 pub(super) fn settled_hit(pid: i32, screen: &Point, deadline: Deadline) -> Option<AXElement> {
     let app = element_for_pid(pid);

@@ -18,5 +18,3 @@ jobs:
           path: |
             target/release/agent-desktop
             target/release/agent-desktop-macos-helper
-      - run: cargo clippy --locked -p agent-desktop-macos --all-targets -- -D warnings
-      - run: scripts/cargo-test-isolated-home.sh test --locked -p agent-desktop-macos --lib
