@@ -82,13 +82,24 @@ fn click_resolved(
             deliver_pid_click(effects, policy, || {
                 let route = WindowClickRoute::new(pid, number, &event.point, &screen)?;
                 let dock = DockBackdrop::new(deadline);
-                deliver(&route, &event, deadline, &mut || {
+                let recheck = || {
+                    let Some(probe) = probe.as_ref() else {
+                        return Ok(());
+                    };
+                    recheck_target(
+                        &probe.hit,
+                        || settled_hit(pid, &screen, deadline),
+                        || refuse_probe(probe, policy, deadline),
+                    )
+                };
+                let admit = || {
                     let stack = capture_stack_once(deadline)?;
                     admit(&stack, number, &frame, &screen, |above| {
                         dock.lets_through(above, &screen)
                     })
                     .map_err(|refusal| refusal.into_error(window_id))
-                })
+                };
+                deliver(&route, &event, deadline, recheck, admit)
             })
         },
     )?;
@@ -122,8 +133,7 @@ pub(super) fn run(
 /// Admits the click when no visible window above the target holds the screen
 /// point. A window of another process above it would take the click; a window
 /// of the same application above it means the click could reorder the app's
-/// windows. `lets_through` is asked only about a window that holds the point,
-/// and excuses it by proving that a click there passes through it.
+/// windows.
 pub(super) fn admit(
     stack: &[StackWindow],
     target: i64,
